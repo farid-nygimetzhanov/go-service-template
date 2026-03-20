@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package blog.v1;
+
+option go_package = "go-service-template/gen/proto/blog/v1;blogv1";
+
+import "google/protobuf/timestamp.proto";
+
+// BlogService - gRPC API блога
+service BlogService {
+  // GetPost возвращает пост по ID
+  rpc GetPost(GetPostRequest) returns (GetPostResponse);
+  // ListPosts возвращает список постов
+  rpc ListPosts(ListPostsRequest) returns (ListPostsResponse);
+  // CreatePost создаёт новый пост
+  rpc CreatePost(CreatePostRequest) returns (CreatePostResponse);
+}
+
+message GetPostRequest {
+  int64 id = 1;
+}
+
+message GetPostResponse {
+  Post post = 1;
+}
+
+message ListPostsRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+}
+
+message ListPostsResponse {
+  repeated Post posts = 1;
+  int32 total = 2;
+}
+
+message CreatePostRequest {
+  string title = 1;
+  string content = 2;
+  int64 author_id = 3;
+  string status = 4;
+}
+
+message CreatePostResponse {
+  Post post = 1;
+}
+
+message Post {
+  int64 id = 1;
+  string title = 2;
+  string slug = 3;
+  string content = 4;
+  int64 author_id = 5;
+  string status = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}

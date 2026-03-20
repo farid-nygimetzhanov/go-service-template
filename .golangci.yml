@@ -1,0 +1,98 @@
+version: "2"
+
+run:
+  timeout: 5m
+  modules-download-mode: readonly
+  tests: false
+  allow-parallel-runners: true
+  allow-serial-runners: true
+
+linters:
+  default: none
+  enable:
+    - asciicheck      # не-ASCII символы в идентификаторах
+    - bidichk         # опасные Unicode-символы (bidi)
+    - bodyclose       # незакрытые тела HTTP-ответов
+    - copyloopvar     # копирование переменной цикла
+    - durationcheck   # некорректное умножение time.Duration
+    - errcheck        # необработанные ошибки
+    - errorlint       # правильное оборачивание и сравнение ошибок
+    - goconst         # повторяющиеся строки → константы
+    - gocritic        # набор проверок на баги, производительность и стиль
+    - gosec           # проверки безопасности
+    - govet           # подозрительные конструкции (go vet)
+    - ineffassign     # присваивания, результат которых не используется
+    - makezero        # append в слайс ненулевой длины без обнуления
+    - nakedret        # голые return в длинных функциях
+    - recvcheck       # консистентность типа ресивера (pointer vs value)
+    - revive          # расширяемый линтер стиля (замена golint)
+    - rowserrcheck    # необработанный Rows.Err()
+    - sqlclosecheck   # незакрытые sql.Rows / sql.Stmt
+    - sloglint        # консистентный стиль log/slog
+    - staticcheck     # продвинутый статический анализ
+    - tparallel       # некорректное использование t.Parallel()
+    - unconvert       # лишние приведения типов
+    - wastedassign    # присваивания, перезаписанные до чтения
+    - misspell        # опечатки в английских словах
+    - nilerr          # return nil вместо err после проверки err != nil
+    - nilnil          # одновременный return nil error и невалидного значения
+    - contextcheck    # проверка передачи context по цепочке вызовов
+    - fatcontext      # вложенный context в циклах (утечка памяти)
+    - forcetypeassert # type assertion без проверки ok (паника)
+    - nestif          # глубокая вложенность if/for/switch блоков
+    - prealloc        # слайсы без предаллокации в циклах
+    - perfsprint      # fmt.Sprintf → более быстрая альтернатива
+    - mnd             # магические числа в коде
+    - noctx           # HTTP-запросы без context
+    - nolintlint      # проверка корректности //nolint комментариев
+    - whitespace      # лишние пустые строки в начале/конце блоков
+  settings:
+    # магические числа: проверяем только в условиях и return
+    mnd:
+      checks:
+        - condition
+        - return
+    # вложенность >2 уровней — сигнал к рефакторингу
+    nestif:
+      min-complexity: 3
+    # nilness: обнаружение nil dereference (потенциальных паник)
+    govet:
+      enable:
+        - nilness
+    # консистентность имени ресивера во всех методах типа
+    revive:
+      rules:
+        - name: receiver-naming
+        # имена Go файлов только snake_case
+        # имена Go файлов только snake_case
+        - name: filename-format
+          arguments:
+            - "^[a-z][a-z0-9_]*\\.go$"
+    # включаем все проверки staticcheck + ST1016 (консистентность имени ресивера)
+    # отключаем шумные стилистические правила
+    staticcheck:
+      checks:
+        - "all"
+        - "-ST1000" # не требуем комментарий к пакету
+        - "-ST1003" # не форсируем Go naming convention (Id → ID, пакеты и т.д.)
+        - "-ST1020" # не требуем формат комментария к функциям
+        - "-ST1021" # не требуем формат комментария к типам
+
+  exclusions:
+    rules:
+      # contextcheck ложно срабатывает на анонимных функциях (defer, middleware)
+      - linters:
+          - contextcheck
+        text: "\\$\\d+" # анонимные функции в Go именуются как func$1, func$1$1
+
+formatters:
+  enable:
+    - gofmt
+    - goimports  # сортировка импортов
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
+      - bin$
