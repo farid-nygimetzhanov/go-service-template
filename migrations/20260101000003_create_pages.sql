@@ -1,4 +1,5 @@
 -- +goose Up
+-- +goose StatementBegin
 CREATE TABLE pages (
     id           BIGSERIAL    PRIMARY KEY,
     title        VARCHAR(255) NOT NULL,
@@ -10,6 +11,9 @@ CREATE TABLE pages (
 );
 
 CREATE INDEX idx_pages_slug ON pages (slug);
+-- +goose StatementEnd
 
 -- +goose Down
+-- +goose StatementBegin
 DROP TABLE IF EXISTS pages;
+-- +goose StatementEnd

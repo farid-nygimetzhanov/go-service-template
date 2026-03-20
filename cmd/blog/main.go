@@ -21,6 +21,9 @@ func main() {
 	cfg := boot.InitConfig()
 	traceutil.Configure(cfg.Environment, cfg.ServiceName)
 
+	stopPyroscope := boot.InitPyroscope(cfg)
+	gracefully.MustClose(stopPyroscope)
+
 	// База данных
 	db := boot.InitPostgresDB(cfg.DB)
 	boot.RunMigrations(db.DB)

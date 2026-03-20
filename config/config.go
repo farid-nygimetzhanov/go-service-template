@@ -15,6 +15,7 @@ type Config struct {
 	HttpClient            HttpClientConfig
 	UserServiceHttpClient UserServiceHttpClient
 	UserServiceGrpcClient UserServiceGrpcClient
+	Pyroscope             PyroscopeConfig
 }
 
 type HttpServerConfig struct {
@@ -69,6 +70,18 @@ type UserServiceHttpClient struct {
 
 type UserServiceGrpcClient struct {
 	Host string `env:"APP.USER_SERVICE_GRPC_CLIENT.HOST" default:"localhost:9091"`
+}
+
+type PyroscopeConfig struct {
+	Enabled           bool   `env:"APP.PYROSCOPE.ENABLED" validate:"optional"`
+	ServerAddress     string `env:"APP.PYROSCOPE.SERVER_ADDRESS" validate:"optional"`
+	BasicAuthUser     string `env:"APP.PYROSCOPE.BASIC_AUTH_USER" validate:"optional"`
+	BasicAuthPassword string `env:"APP.PYROSCOPE.BASIC_AUTH_PASSWORD" validate:"optional"`
+	ProfileCPU        bool   `env:"APP.PYROSCOPE.PROFILE_CPU" validate:"optional"`
+	ProfileHeap       bool   `env:"APP.PYROSCOPE.PROFILE_HEAP" validate:"optional"`
+	ProfileGoroutine  bool   `env:"APP.PYROSCOPE.PROFILE_GOROUTINE" validate:"optional"`
+	ProfileMutex      bool   `env:"APP.PYROSCOPE.PROFILE_MUTEX" validate:"optional"`
+	ProfileBlock      bool   `env:"APP.PYROSCOPE.PROFILE_BLOCK" validate:"optional"`
 }
 
 func (c *Config) IsLocal() bool {
