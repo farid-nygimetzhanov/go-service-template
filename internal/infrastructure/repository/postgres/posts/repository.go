@@ -1,13 +1,13 @@
 package posts
 
-import "github.com/jmoiron/sqlx"
+import postgres "go-service-template/internal/infrastructure/repository/postgres"
 
 // Repository реализует domain.PostRepository через sqlx
 type Repository struct {
-	db *sqlx.DB
+	db postgres.Querier
 }
 
 // NewRepository создаёт репозиторий постов
-func NewRepository(db *sqlx.DB) *Repository {
+func NewRepository(db postgres.Querier) *Repository {
 	return &Repository{db: db}
 }

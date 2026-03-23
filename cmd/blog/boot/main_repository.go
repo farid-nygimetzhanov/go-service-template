@@ -1,4 +1,4 @@
-package postgres
+package boot
 
 import (
 	"context"
@@ -8,6 +8,8 @@ import (
 	"github.com/jmoiron/sqlx"
 
 	"go-service-template/internal/domain"
+	postgres "go-service-template/internal/infrastructure/repository/postgres"
+
 	commentsRepo "go-service-template/internal/infrastructure/repository/postgres/comments"
 	pagesRepo "go-service-template/internal/infrastructure/repository/postgres/pages"
 	postsRepo "go-service-template/internal/infrastructure/repository/postgres/posts"
@@ -23,11 +25,15 @@ type MainRepo struct {
 
 // NewMainRepo создаёт главный репозиторий со всеми sub-репозиториями
 func NewMainRepo(db *sqlx.DB) domain.MainRepositoryInterface {
+	return newMainRepo(db, db)
+}
+
+func newMainRepo(db *sqlx.DB, q postgres.Querier) *MainRepo {
 	return &MainRepo{
 		db:           db,
-		postsRepo:    postsRepo.NewRepository(db),
-		commentsRepo: commentsRepo.NewRepository(db),
-		pagesRepo:    pagesRepo.NewRepository(db),
+		postsRepo:    postsRepo.NewRepository(q),
+		commentsRepo: commentsRepo.NewRepository(q),
+		pagesRepo:    pagesRepo.NewRepository(q),
 	}
 }
 
@@ -46,7 +52,8 @@ func (m *MainRepo) Close(ctx context.Context) error {
 	return nil
 }
 
-// WithTx выполняет функцию внутри транзакции с recover от panic
+// WithTx выполняет функцию внутри транзакции с recover от panic.
+// Callback получает MainRepositoryInterface, привязанный к транзакции
 func (m *MainRepo) WithTx(fn func(tx domain.MainRepositoryInterface) error) (err error) {
 	tx, txErr := m.db.Beginx()
 	if txErr != nil {
@@ -60,7 +67,7 @@ func (m *MainRepo) WithTx(fn func(tx domain.MainRepositoryInterface) error) (err
 		}
 	}()
 
-	err = fn(m)
+	err = fn(newMainRepo(m.db, tx))
 	if err != nil {
 		_ = tx.Rollback()
 		return err

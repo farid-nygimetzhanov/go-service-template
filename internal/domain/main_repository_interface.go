@@ -27,6 +27,7 @@ type CommentRepositoryInterface interface {
 	Create(ctx context.Context, comment *entity.Comment) error
 	ListByPostID(ctx context.Context, postID int64, limit, offset int) ([]entity.Comment, int, error)
 	Delete(ctx context.Context, id int64) error
+	DeleteByPostID(ctx context.Context, postID int64) error
 }
 
 type PostRepositoryInterface interface {

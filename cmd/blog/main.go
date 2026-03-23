@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"go-service-template/internal/infrastructure/clients/http/externalapi"
-	"go-service-template/internal/infrastructure/repository/postgres"
 	grpcTransport "go-service-template/internal/transport/grpc"
 
 	"go-service-template/cmd/blog/boot"
@@ -29,7 +28,7 @@ func main() {
 	boot.RunMigrations(db.DB)
 
 	// Репозитории
-	mainRepo := postgres.NewMainRepo(db)
+	mainRepo := boot.NewMainRepo(db)
 	gracefully.MustClose(mainRepo.Close)
 
 	// Клиенты
